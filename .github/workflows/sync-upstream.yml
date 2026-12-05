@@ -1,0 +1,30 @@
+name: Synchroniser le projet originel
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: synchronisation-amont
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Fusionner les mises à jour sans écraser les ajouts du fork
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add upstream https://github.com/fieu/discord.sh.git
+          git fetch upstream master --tags
+          git merge --no-edit upstream/master
+          bash -n discord.sh
+          git push origin HEAD:master
+          git push origin --tags

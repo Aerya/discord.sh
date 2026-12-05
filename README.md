@@ -1,3 +1,5 @@
+> Fork conservé sur GitHub, synchronisé chaque jour avec [fieu/discord.sh](https://github.com/fieu/discord.sh). Une fusion préserve les ajouts du fork ; un conflit interrompt la synchronisation sans écraser la branche. Lancement manuel possible dans Actions → « Synchroniser le projet originel ».
+
 <h4 align="center">
   <br>
   <a href="https://github.com/fieu/discord.sh">
