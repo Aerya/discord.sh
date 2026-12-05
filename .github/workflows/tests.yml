@@ -5,21 +5,25 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - name: Install Bats
+      - uses: actions/checkout@v4
+      - name: Vérifier la syntaxe et ShellCheck
         run: |
-          git clone https://github.com/bats-core/bats-core.git
-          cd bats-core
-          sudo ./install.sh /usr/local
-          cd .. && rm -rf bats-core
-      - name: Run ShellCheck
-        uses: ludeeus/action-shellcheck@master
-      - name: Run tests
+          bash -n discord.sh
+          shellcheck discord.sh
+      - name: Tests d’intégration Discord facultatifs
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
+          if [ -z "$DISCORD_WEBHOOK" ]; then
+            echo 'Tests Discord ignorés : aucun webhook de test configuré.'
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y bats
           make test
